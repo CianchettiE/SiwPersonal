@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GymManager - La Tua Palestra</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <style>
+        .hero-section {
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('/images/hero-bg.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            text-align: center;
+            transition: all var(--transition-base);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            background: var(--card-bg-hover);
+            border-color: var(--accent);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .hours-section {
+            background: rgba(0, 217, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+        }
+
+        .hours-table td {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hours-table .day {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, var(--primary) 0%, #ff8f5a 100%);
+            border-radius: 20px;
+            padding: 50px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">🏋️ GymManager</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link active" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/corsi">Corsi</a></li>
+                </ul>
+                <ul class="navbar-nav">
+                    <!-- Utente loggato -->
+                    <li class="nav-item" th:if="${userPrincipal}">
+                        <span class="nav-link">Ciao, <strong th:text="${userPrincipal.name}">User</strong></span>
+                    </li>
+                    <li class="nav-item" th:if="${userPrincipal}" th:unless="${isAdmin}">
+                        <a class="btn btn-outline-light me-2" href="/membro/dashboard">Area Personale</a>
+                    </li>
+                    <li class="nav-item" th:if="${isAdmin}">
+                        <a class="btn btn-primary me-2" href="/admin/dashboard">Area Admin</a>
+                    </li>
+                    <li class="nav-item" th:if="${userPrincipal}">
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-light btn-sm">Esci</button>
+                        </form>
+                    </li>
+                    <!-- Utente ospite -->
+                    <li class="nav-item" th:unless="${userPrincipal}">
+                        <a class="btn btn-primary" href="/auth/login">Accedi</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h1 class="hero-title mb-4">La Tua Palestra, Il Tuo Successo</h1>
+                    <p class="lead mb-4 text-white">
+                        Benvenuto a GymManager! Attrezzature all'avanguardia, personal trainer qualificati
+                        e un ambiente motivante per raggiungere tutti i tuoi obiettivi fitness.
+                    </p>
+                    <div class="d-flex gap-3 justify-content-center">
+                        <a href="/corsi" class="btn btn-primary btn-lg">Scopri i Corsi</a>
+                        <a th:unless="${userPrincipal}" href="/auth/login"
+                            class="btn btn-outline-light btn-lg">Accedi</a>
+                        <a th:if="${userPrincipal}" th:unless="${isAdmin}" href="/membro/dashboard"
+                            class="btn btn-outline-light btn-lg">La Mia Area</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">Perché Scegliere <span class="text-accent">GymManager</span>?</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">💪</div>
+                        <h4>Schede Personalizzate</h4>
+                        <p class="text-muted">Programmi di allenamento creati su misura per te dai nostri esperti
+                            trainer.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">🎯</div>
+                        <h4>Corsi di Gruppo</h4>
+                        <p class="text-muted">Yoga, Pilates, CrossFit, Spinning e molto altro per allenarti in
+                            compagnia.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">📱</div>
+                        <h4>Gestione Online</h4>
+                        <p class="text-muted">Monitora i tuoi progressi, visualizza le schede e iscriviti ai corsi
+                            online.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hours Section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="hours-section text-center">
+                        <h2 class="mb-4">🕒 Orari di Apertura</h2>
+                        <table class="hours-table mx-auto">
+                            <tr>
+                                <td class="day">Lunedì - Venerdì</td>
+                                <td>06:00 - 23:00</td>
+                            </tr>
+                            <tr>
+                                <td class="day">Sabato</td>
+                                <td>08:00 - 20:00</td>
+                            </tr>
+                            <tr>
+                                <td class="day">Domenica</td>
+                                <td>09:00 - 14:00</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-5" th:unless="${userPrincipal}">
+        <div class="container">
+            <div class="cta-section text-center">
+                <h2 class="text-white mb-3">Pronto a Iniziare?</h2>
+                <p class="text-white mb-4">Accedi al tuo account e inizia il tuo percorso fitness oggi stesso!</p>
+                <a href="/login" class="btn btn-light btn-lg">Accedi Ora →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 mt-5" style="opacity: 0.7;">
+        &copy; 2025 GymManager - Via della Vasca Navale, 79 - Roma
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

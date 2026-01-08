@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestione Corso - GymManager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --secondary: #1A1A2E;
+            --accent: #00D9FF;
+            --dark: #0D0D1A;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--secondary) 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.3) !important;
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-brand {
+            color: var(--primary) !important;
+            font-weight: 700;
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            margin: 50px auto;
+        }
+
+        .form-control,
+        .form-select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .form-select option {
+            background: var(--secondary);
+        }
+
+        .form-label {
+            color: var(--accent);
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">🏋️ GymManager</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-card">
+            <h2 class="text-center mb-4" th:text="${corso.id != null} ? '✏️ Modifica Corso' : '➕ Nuovo Corso'">Corso
+            </h2>
+
+            <form
+                th:action="${corso.id != null} ? @{/admin/corsi/{id}/modifica(id=${corso.id})} : @{/admin/corsi/nuovo}"
+                method="post" th:object="${corso}" enctype="multipart/form-data">
+
+                <div class="mb-3">
+                    <label class="form-label">Nome Corso *</label>
+                    <input type="text" class="form-control" th:field="*{nome}" required
+                        placeholder="es. Yoga, CrossFit...">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Immagine Corso</label>
+                    <input type="file" name="image" class="form-control" accept="image/png, image/jpeg">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descrizione</label>
+                    <textarea class="form-control" th:field="*{descrizione}" rows="3"
+                        placeholder="Descrizione del corso..."></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Istruttore *</label>
+                    <input type="text" class="form-control" th:field="*{istruttore}" required
+                        placeholder="Nome istruttore">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Orario *</label>
+                    <input type="text" class="form-control" th:field="*{orario}" required
+                        placeholder="es. Lun-Mer-Ven 18:00-19:00">
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <label class="form-label">Livello *</label>
+                        <select class="form-select" th:field="*{livello}" required>
+                            <option value="">Seleziona...</option>
+                            <option value="PRINCIPIANTE">Principiante</option>
+                            <option value="INTERMEDIO">Intermedio</option>
+                            <option value="AVANZATO">Avanzato</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Max Partecipanti</label>
+                        <input type="number" class="form-control" th:field="*{maxPartecipanti}" min="1" placeholder="20"
+                            required>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3 mt-4">
+                    <button type="submit" class="btn flex-grow-1"
+                        style="background: var(--primary); border: none; padding: 12px; color: white;">
+                        💾 Salva Corso
+                    </button>
+                    <a href="/admin/corsi" class="btn btn-outline-light">Annulla</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

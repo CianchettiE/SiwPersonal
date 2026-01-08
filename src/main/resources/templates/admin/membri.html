@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestione Membri - GymManager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --secondary: #1A1A2E;
+            --accent: #00D9FF;
+            --dark: #0D0D1A;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--secondary) 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.3) !important;
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-brand {
+            color: var(--primary) !important;
+            font-weight: 700;
+        }
+
+        .nav-link {
+            color: white !important;
+        }
+
+        .page-header {
+            padding: 40px 0 30px;
+        }
+
+        .search-box {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .search-box input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .search-box input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .table-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .table {
+            color: white;
+        }
+
+        .table th {
+            border-color: rgba(255, 255, 255, 0.2);
+            color: var(--accent);
+        }
+
+        .table td {
+            border-color: rgba(255, 255, 255, 0.1);
+            vertical-align: middle;
+        }
+
+        .badge-active {
+            background: #28a745;
+        }
+
+        .badge-inactive {
+            background: #6c757d;
+        }
+
+        .badge-expired {
+            background: #dc3545;
+        }
+
+        .btn-view {
+            background: var(--accent);
+            color: var(--dark);
+            border: none;
+        }
+
+        .btn-view:hover {
+            background: #00b8d9;
+            color: var(--dark);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">🏋️ GymManager</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="/admin/dashboard">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/admin/membri">Membri</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/admin/corsi">Corsi</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/admin/esercizi">Esercizi</a></li>
+
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="nav-link btn btn-link">Esci</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="page-header d-flex justify-content-between align-items-center">
+            <div>
+                <h1>👥 Gestione Membri</h1>
+                <p class="text-muted">Visualizza e gestisci tutti i membri della palestra</p>
+            </div>
+            <a href="/admin/membri/nuovo" class="btn btn-primary btn-lg">
+                ➕ Nuovo Membro
+            </a>
+        </div>
+
+        <!-- Barra Ricerca -->
+        <div class="search-box">
+            <form method="get" action="/admin/membri" class="d-flex gap-3">
+                <input type="text" name="search" class="form-control" placeholder="🔍 Cerca per nome o cognome..."
+                    th:value="${search}">
+                <button type="submit" class="btn btn-primary">Cerca</button>
+                <a href="/admin/membri" class="btn btn-outline-light">Reset</a>
+            </form>
+        </div>
+
+        <!-- Tabella Membri -->
+        <div class="table-container">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Email</th>
+                        <th>Telefono</th>
+                        <th>Iscrizione</th>
+                        <th>Scadenza</th>
+                        <th>Stato</th>
+                        <th>Azioni</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="membro : ${membri}">
+                        <td>
+                            <strong th:text="${membro.nome + ' ' + membro.cognome}">Nome Cognome</strong>
+                        </td>
+                        <td th:text="${membro.email}">email@example.com</td>
+                        <td th:text="${membro.telefono ?: '-'}">333-xxx</td>
+                        <td th:text="${membro.dataIscrizione}">2024-01-01</td>
+                        <td th:text="${membro.dataScadenza ?: 'N/A'}">2024-12-31</td>
+                        <td>
+                            <span class="badge"
+                                th:classappend="${membro.abbonamentoAttivo} ? 'badge-active' : 'badge-expired'"
+                                th:text="${membro.abbonamentoAttivo} ? 'Attivo' : 'Scaduto'">Stato</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/admin/membri/{id}(id=${membro.id})}" class="btn btn-sm btn-view">
+                                Gestisci →
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div th:if="${#lists.isEmpty(membri)}" class="text-center py-4">
+                <p class="text-muted">Nessun membro trovato</p>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <a href="/admin/dashboard" class="btn btn-outline-light">← Torna alla Dashboard</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

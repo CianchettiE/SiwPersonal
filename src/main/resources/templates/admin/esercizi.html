@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalogo Esercizi - GymManager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --secondary: #1A1A2E;
+            --accent: #00D9FF;
+            --dark: #0D0D1A;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--secondary) 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.3) !important;
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-brand {
+            color: var(--primary) !important;
+            font-weight: 700;
+        }
+
+        .nav-link {
+            color: white !important;
+        }
+
+        .table-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .table {
+            color: white;
+        }
+
+        .table th {
+            border-color: rgba(255, 255, 255, 0.2);
+            color: var(--accent);
+        }
+
+        .table td {
+            border-color: rgba(255, 255, 255, 0.1);
+            vertical-align: middle;
+        }
+
+        .thumb {
+            width: 80px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">🏋️ GymManager</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="/admin/dashboard">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/admin/membri">Membri</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/admin/corsi">Corsi</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/admin/esercizi">Esercizi</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+            <span th:text="${success}">Operazione completata</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>📚 Catalogo Esercizi</h1>
+            <a href="/admin/esercizi/nuovo" class="btn btn-primary" style="background: var(--primary); border: none;">
+                ➕ Nuovo Esercizio
+            </a>
+        </div>
+
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Anteprima</th>
+                        <th>Nome</th>
+                        <th>Gruppo Muscolare</th>
+                        <th>Video</th>
+                        <th>Azioni</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="esercizio : ${esercizi}">
+                        <td>
+                            <img th:if="${esercizio.imageUrl}" th:src="@{'/uploads/' + ${esercizio.imageUrl}}"
+                                class="thumb">
+                            <span th:unless="${esercizio.imageUrl}" class="text-muted small">Nessuna</span>
+                        </td>
+                        <td>
+                            <strong th:text="${esercizio.nome}">Nome</strong>
+                            <div class="small text-muted" th:text="${esercizio.descrizione}">Descrizione</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary" th:text="${esercizio.gruppoMuscolare}">Gruppo</span>
+                        </td>
+                        <td>
+                            <span th:if="${esercizio.videoUrl}" class="text-success">✅ Presente</span>
+                            <span th:unless="${esercizio.videoUrl}" class="text-muted">❌ Assente</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/admin/esercizi/{id}/modifica(id=${esercizio.id})}"
+                                class="btn btn-sm btn-outline-warning me-1">Modifica</a>
+                            <form th:action="@{/admin/esercizi/{id}/elimina(id=${esercizio.id})}" method="post"
+                                class="d-inline" onsubmit="return confirm('Eliminare questo esercizio?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Elimina</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div th:if="${#lists.isEmpty(esercizi)}" class="text-center py-4">
+                <p class="text-muted">Nessun esercizio presente nel catalogo</p>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <a href="/admin/dashboard" class="btn btn-outline-light">← Dashboard</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuovo Esercizio - GymManager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --secondary: #1A1A2E;
+            --accent: #00D9FF;
+            --dark: #0D0D1A;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--secondary) 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.3) !important;
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-brand {
+            color: var(--primary) !important;
+            font-weight: 700;
+        }
+
+        .nav-link {
+            color: white !important;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            margin: 50px auto;
+        }
+
+        .form-control,
+        .form-select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(255, 107, 53, 0.25);
+        }
+
+        .form-select option {
+            background: var(--secondary);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">🏋️ GymManager</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="/admin/dashboard">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/admin/membri">Membri</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/admin/esercizi">Esercizi</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="form-container">
+            <h2 class="text-center mb-4"
+                th:text="${esercizio.id != null} ? 'Modifica Esercizio' : 'Nuovo Esercizio Catalogo'">Nuovo Esercizio
+                Catalogo</h2>
+
+            <form th:action="@{/admin/esercizi/salva}" method="post" th:object="${esercizio}"
+                enctype="multipart/form-data">
+                <input type="hidden" th:field="*{id}">
+                <input type="hidden" th:field="*{imageUrl}">
+                <input type="hidden" th:field="*{videoUrl}">
+
+                <div class="mb-3">
+                    <label class="form-label">Nome Esercizio *</label>
+                    <input type="text" class="form-control" th:field="*{nome}" required placeholder="Es. Panca Piana">
+                    <div th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}" class="text-danger small"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Gruppo Muscolare</label>
+                    <select class="form-select" th:field="*{gruppoMuscolare}">
+                        <option value="">Seleziona...</option>
+                        <option value="PETTO">Petto</option>
+                        <option value="SCHIENA">Schiena</option>
+                        <option value="GAMBE">Gambe</option>
+                        <option value="SPALLE">Spalle</option>
+                        <option value="BRACCIA">Braccia</option>
+                        <option value="ADDOME">Addome</option>
+                        <option value="CARDIO">Cardio</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descrizione</label>
+                    <textarea class="form-control" th:field="*{descrizione}" rows="3"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Immagine (Opzionale)</label>
+                    <div th:if="${esercizio.imageUrl}" class="mb-2">
+                        <img th:src="@{'/uploads/' + ${esercizio.imageUrl}}"
+                            style="max-height: 100px; border-radius: 5px;">
+                        <small class="text-muted d-block">Attuale</small>
+                    </div>
+                    <input type="file" name="image" class="form-control" accept="image/*">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Video Tutorial (Opzionale)</label>
+                    <div th:if="${esercizio.videoUrl}" class="mb-2">
+                        <div class="ratio ratio-16x9" style="width: 150px;">
+                            <video controls style="border-radius: 5px;">
+                                <source th:src="@{'/uploads/' + ${esercizio.videoUrl}}" type="video/mp4">
+                            </video>
+                        </div>
+                        <small class="text-muted d-block">Attuale</small>
+                    </div>
+                    <input type="file" name="video" class="form-control" accept="video/*">
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg">Salva Esercizio</button>
+                    <a href="/admin/esercizi" class="btn btn-outline-light">Annulla</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

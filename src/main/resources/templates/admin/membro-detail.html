@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dettaglio Membro - GymManager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --secondary: #1A1A2E;
+            --accent: #00D9FF;
+            --dark: #0D0D1A;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--secondary) 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.3) !important;
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-brand {
+            color: var(--primary) !important;
+            font-weight: 700;
+        }
+
+        .nav-link {
+            color: white !important;
+        }
+
+        .member-header {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-right: 20px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            color: var(--accent);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .scheda-item {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .btn-action {
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">🏋️ GymManager</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="/admin/dashboard">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/admin/membri">Membri</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/admin/corsi">Corsi</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <!-- Alert Messages -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${success}">Operazione completata</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Member Header -->
+        <div class="member-header d-flex align-items-center">
+            <div class="avatar">
+                <span th:text="${membro.nome.substring(0,1)}">M</span>
+            </div>
+            <div class="flex-grow-1">
+                <h2 th:text="${membro.nome + ' ' + membro.cognome}">Nome Cognome</h2>
+                <p class="mb-0">
+                    <span class="badge" th:classappend="${membro.abbonamentoAttivo} ? 'bg-success' : 'bg-danger'">
+                        <span
+                            th:text="${membro.abbonamentoAttivo} ? '✅ Abbonamento Attivo' : '❌ Abbonamento Scaduto'">Status</span>
+                    </span>
+                    <span class="badge bg-secondary ms-2" th:text="${membro.oauthProvider ?: 'LOCAL'}">Provider</span>
+                </p>
+            </div>
+            <div>
+                <form th:if="${membro.attivo}" th:action="@{/admin/membri/{id}/disattiva(id=${membro.id})}"
+                    method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-danger btn-action">Disattiva</button>
+                </form>
+                <form th:unless="${membro.attivo}" th:action="@{/admin/membri/{id}/attiva(id=${membro.id})}"
+                    method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-success btn-action">Attiva</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Info Membro -->
+            <div class="col-md-6">
+                <div class="info-card">
+                    <h4 class="section-title">📋 Informazioni</h4>
+                    <table class="table table-borderless text-white">
+                        <tr>
+                            <td><strong>Email:</strong></td>
+                            <td th:text="${membro.email}">email@example.com</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Telefono:</strong></td>
+                            <td th:text="${membro.telefono ?: 'Non specificato'}">333-xxx</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Data Iscrizione:</strong></td>
+                            <td th:text="${membro.dataIscrizione}">2024-01-01</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Scadenza Abbonamento:</strong></td>
+                            <td th:text="${membro.dataScadenza ?: 'N/A'}">2024-12-31</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- Rinnovo Abbonamento -->
+                <div class="info-card">
+                    <h4 class="section-title">💳 Rinnova Abbonamento</h4>
+                    <form th:action="@{/admin/membri/{id}/rinnova(id=${membro.id})}" method="post" class="d-flex gap-2">
+                        <select name="mesi" class="form-select" style="max-width: 200px;">
+                            <option value="1">1 Mese</option>
+                            <option value="3">3 Mesi</option>
+                            <option value="6">6 Mesi</option>
+                            <option value="12" selected>12 Mesi</option>
+                        </select>
+                        <button type="submit" class="btn btn-success btn-action">Rinnova</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Schede Allenamento -->
+            <div class="col-md-6">
+                <div class="info-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="section-title mb-0">📋 Schede Allenamento</h4>
+                        <a th:href="@{/admin/membri/{id}/scheda/nuova(id=${membro.id})}"
+                            class="btn btn-sm btn-primary">+ Nuova Scheda</a>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(schede)}" class="text-muted">
+                        Nessuna scheda assegnata
+                    </div>
+
+                    <div class="scheda-item" th:each="scheda : ${schede}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong th:text="${scheda.nome}">Nome Scheda</strong>
+                                <br>
+                                <small class="text-muted">
+                                    <span class="badge bg-info me-1" th:text="${scheda.obiettivo}">Obiettivo</span>
+                                    <span th:text="'Creata: ' + ${scheda.dataCreazione}">Data</span>
+                                </small>
+                            </div>
+                            <div>
+                                <span class="badge" th:classappend="${scheda.attiva} ? 'bg-success' : 'bg-secondary'"
+                                    th:text="${scheda.attiva} ? 'Attiva' : 'Inattiva'">Status</span>
+                                <a th:href="@{/admin/schede/{id}(id=${scheda.id})}"
+                                    class="btn btn-sm btn-outline-light ms-2">Modifica</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <a href="/admin/membri" class="btn btn-outline-light">← Torna alla Lista</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
